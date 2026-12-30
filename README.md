@@ -135,4 +135,4 @@ CHANGELOG.md              版本变更记录
 
 ## 许可
 
-本项目使用 [LICENSE](LICENSE) 中的许可条款。更多变更记录见 [CHANGELOG.md](CHANGELOG.md)。
+本项目采用 [MIT License](LICENSE)，允许使用、修改、再发布和商用，但需保留版权与许可声明。更多变更记录见 [CHANGELOG.md](CHANGELOG.md)。

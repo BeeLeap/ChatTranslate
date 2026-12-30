@@ -119,6 +119,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   **not** been executed by the implementer for this version and remains to be filled in from actual
   test evidence. Do not interpret compiled/non-game-passing code as runtime acceptance.
 
+### Changed
+
+- Relicensed the project from CC0 1.0 to the MIT License.
+
 ## [0.1.2] - 2026-12-29
 
 ### Added
