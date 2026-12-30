@@ -2,6 +2,6 @@
 
 namespace chattranslate {
 
-inline constexpr char kVersion[] = "0.2.0";
+inline constexpr char kVersion[] = "0.2.1";
 
 } // namespace chattranslate

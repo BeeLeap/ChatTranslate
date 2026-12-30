@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.2.1] - 2026-12-30
+
+### Changed
+
+- Relaxed the lip LeviLamina dependency from the exact `26.60.14` to the client template's
+  `>26.60.6 <26.61.0` range, so lip can install the 0.2.1 package on any compatible 26.60.x
+  client workspace instead of requiring one pinned patch release.
+
 ## [0.2.0] - 2026-12-30
 
 ### Added

@@ -4,7 +4,7 @@ ChatTranslate 是一个面向 Windows x64 的 Minecraft Bedrock 客户端 LeviLa
 
 它不修改、不替换、也不拦截原聊天；即使翻译失败、超时或未配置 Provider，原始聊天仍由游戏正常显示。
 
-- 模组版本：`0.2.0`
+- 模组版本：`0.2.1`
 - 定位：客户端模组（不适用于服务端）
 - 协议基线：Minecraft Bedrock `1.26.60.5` + LeviLamina `26.60.14`
 
@@ -63,7 +63,7 @@ ChatTranslate 是一个面向 Windows x64 的 Minecraft Bedrock 客户端 LeviLa
 lip 包 ID：`github.com/BeeLeap/ChatTranslate`（仅提供 `client` 变体）。发布后的 Release 会附带 `ChatTranslate.mcmod`、`ChatTranslate.mcmod.sha256` 以及客户端 ZIP。
 
 1. 从 GitHub Releases 下载 `ChatTranslate.mcmod`，或用源码自行生成 `.mcmod` 包（见下方“从源码构建”）。
-2. 在 LeviLauncher 中把模组导入到匹配 `1.26.60.5` 的实例；实例需安装 LeviLamina `26.60.14`。
+2. 在 LeviLauncher 中把模组导入到匹配 `1.26.60.5` 的实例；实例需安装 LeviLamina `26.60.14`（lip 依赖声明为 `>26.60.6 <26.61.0`，允许该系列内的其他 26.60.x 版本）。
 3. 可选：如果安装 ModMenuBE `0.3.0`，按 `F8` 打开菜单，进入 `ChatTranslate` 的配置即可用中文界面修改设置；保存后按提示重启游戏。
 4. 首次启用时若配置文件不存在，模组会在 `<实例>/mods/ChatTranslate/config/config.json` 创建一份安全默认配置（`provider="none"`），随后可编辑或通过 ModMenuBE 修改。
 

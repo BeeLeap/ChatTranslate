@@ -16,7 +16,7 @@ target("ChatTranslate")
     add_rules("@levibuildscript/modpacker", {
         modName = "ChatTranslate",
         modFile = "ChatTranslate.dll",
-        modVersion = "0.2.0",
+        modVersion = "0.2.1",
         modPlatform = "client"
     })
     add_defines(
@@ -25,7 +25,7 @@ target("ChatTranslate")
         "_HAS_CXX23=1",
         "_WIN32_WINNT=0x0A00",
         "WINVER=0x0A00",
-        "CHATTRANSLATE_VERSION=\"0.2.0\""
+        "CHATTRANSLATE_VERSION=\"0.2.1\""
     )
     add_cxflags(
         "/EHa",
