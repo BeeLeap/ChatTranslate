@@ -540,12 +540,23 @@ fabric.properties
 .idea/caches/build_file_checksums.ser
 
 
-# XMake
+# Build products
 /.xmake/
 /build/
-/CMakeLists.txt
 
 
 # Project specific ignores
 /.idea/
 /bin/
+
+# Local-only configuration and secrets (never commit these)
+/config/config.json
+/config/config.json.*
+/config/*.bak
+
+# Local-only packages, evidence, test output and internal reports
+/dist/
+/docs/evidence/
+/docs/REPORT.md
+/docs/REPORT-*.md
+/docs/FORMAL_PROJECT_AGENT_PROMPT.md

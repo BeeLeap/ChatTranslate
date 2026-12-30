@@ -1,0 +1,31 @@
+{
+  "enabled": true,
+  "targetLanguage": "zh-CN",
+  "sourceLanguage": "auto",
+  "provider": "openai-compatible",
+  "endpoint": "https://api.openai.com/v1/chat/completions",
+  "googleEndpoint": "https://translate.googleapis.com/translate_a/single",
+  "myMemoryEndpoint": "https://api.mymemory.translated.net/get",
+  "edgeEndpoint": "https://edge.microsoft.com/translate/translatetext",
+  "model": "gpt-4o-mini",
+  "apiKeyEnv": "CHATTRANSLATE_API_KEY",
+  "apiKey": "",
+  "timeoutMs": 8000,
+  "concurrency": 2,
+  "queueCapacity": 64,
+  "maxPendingPerSession": 96,
+  "maxMessageBytes": 512,
+  "maxTranslationBytes": 512,
+  "maxDisplayBytes": 768,
+  "showAuthor": false,
+  "prefix": "[译] ",
+  "debugLogging": false,
+  "acceptRawForwardedChat": false,
+  "acceptSystemMessageForwardedChat": false,
+  "fake": {
+    "mode": "prefix",
+    "delayMs": 0,
+    "failuresBeforeSuccess": 0,
+    "label": "Fake译: "
+  }
+}

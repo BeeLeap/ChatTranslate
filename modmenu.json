@@ -1,0 +1,262 @@
+{
+  "$schema": "https://raw.githubusercontent.com/AFAlimru/ModMenuBE/main/schema/modmenu.schema.json",
+  "description": "将普通玩家聊天翻译为额外一行聊天文本。支持中文菜单配置 Provider、语言、显示、队列限制和 Fake 测试模式。",
+  "badges": ["client"],
+  "config": {
+    "files": [
+      {
+        "path": "config/config.json",
+        "title": "聊天翻译设置",
+        "restartRequired": true,
+        "listedOnly": true,
+        "hidden": ["_comment"],
+        "sections": [
+          {
+            "title": "基础设置",
+            "description": "只处理普通玩家聊天（TextPacketType::Chat）；系统消息、命令输出和其他消息类型永不翻译。改动保存后需要重启游戏。",
+            "options": [
+              {
+                "key": "enabled",
+                "label": "启用聊天翻译",
+                "description": "关闭后不会安装聊天检测 Hook，也不会启动翻译任务；原始聊天不受影响。"
+              },
+              {
+                "key": "targetLanguage",
+                "label": "目标语言",
+                "description": "译文使用的语言。",
+                "choices": [
+                  {"value": "zh-CN", "label": "简体中文"},
+                  {"value": "zh-TW", "label": "繁体中文"},
+                  {"value": "en", "label": "英语"},
+                  {"value": "ja", "label": "日语"},
+                  {"value": "ko", "label": "韩语"},
+                  {"value": "fr", "label": "法语"},
+                  {"value": "de", "label": "德语"},
+                  {"value": "es", "label": "西班牙语"},
+                  {"value": "ru", "label": "俄语"}
+                ]
+              },
+              {
+                "key": "sourceLanguage",
+                "label": "源语言",
+                "description": "选择“自动检测”时由 Provider 判断源语言；也可以指定一个固定语言。",
+                "choices": [
+                  {"value": "auto", "label": "自动检测"},
+                  {"value": "en", "label": "英语"},
+                  {"value": "zh-CN", "label": "简体中文"},
+                  {"value": "zh-TW", "label": "繁体中文"},
+                  {"value": "ja", "label": "日语"},
+                  {"value": "ko", "label": "韩语"},
+                  {"value": "fr", "label": "法语"},
+                  {"value": "de", "label": "德语"},
+                  {"value": "es", "label": "西班牙语"},
+                  {"value": "ru", "label": "俄语"}
+                ]
+              }
+            ]
+          },
+          {
+            "title": "消息范围",
+            "description": "默认只翻译标准玩家聊天（Chat + 作者/正文）。服务器把玩家消息拦截并改成带头衔的原始文本时，可打开下面的选项；Raw 文本也常用于公告、加入/离开等，开启后这些内容也可能被翻译，请确认风险。",
+            "options": [
+              {
+                "key": "acceptRawForwardedChat",
+                "label": "翻译服务器改写的 Raw 文本（含头衔）",
+                "description": "额外接受 TextPacketType::Raw(0) + MessageOnly，按 ForwardedRaw 处理；不把 Translate、Whisper、SystemMessage、Popup 等类型纳入。默认关闭，保存后需重启。若仍不翻译，请开启调试日志，退出后 [CT][unsupported] 行会列出被拒绝的类型和数量（不记录正文）。"
+              },
+              {
+                "key": "acceptSystemMessageForwardedChat",
+                "label": "翻译服务器改写的 SystemMessage 文本",
+                "description": "额外接受 TextPacketType::SystemMessage(6) + MessageOnly，按 ForwardedSystem 处理。服务器可能用它在聊天栏发送格式化玩家聊天，但也会用它发送加入/离开、公告等系统消息；开启后这些内容会一起被翻译。默认关闭，保存后需重启。只接受该字面文本分支，不纳入 Popup、JukeboxPopup、Translate、Whisper 等。"
+              }
+            ]
+          },
+          {
+            "title": "翻译服务",
+            "description": "保存后会提示重启游戏。使用真实接口时，可以直接在下面的“API 密钥”填写（仅保存在本机 config/config.json），或留空并使用环境变量。不要分享或提交 config.json。",
+            "options": [
+              {
+                "key": "provider",
+                "label": "翻译服务类型",
+                "description": "不配置：不发送请求，只保留原文。OpenAI 兼容接口：发送到自定义 endpoint，需要下面的 API 密钥或环境变量。Google 免费翻译、MyMemory 和微软 Edge 免费翻译：无需 token，但会向第三方发送聊天文本，且可能限流、不可达、需要代理或接口失效。Fake 测试：完全离线。",
+                "choices": [
+                  {"value": "none", "label": "不配置（不翻译）"},
+                  {"value": "openai-compatible", "label": "OpenAI 兼容接口"},
+                  {"value": "google-free", "label": "谷歌翻译（免费网页接口，无需密钥）"},
+                  {"value": "mymemory", "label": "MyMemory（免费接口，无需密钥）"},
+                  {"value": "edge-free", "label": "微软翻译（Edge 免费接口，无需密钥）"},
+                  {"value": "fake", "label": "Fake 测试（不联网）"}
+                ]
+              },
+              {
+                "key": "endpoint",
+                "label": "接口地址",
+                "description": "OpenAI 兼容 Chat Completions 的完整 POST 地址，必须以 http:// 或 https:// 开头。日志会隐藏路径、查询参数和用户信息。"
+              },
+              {
+                "key": "googleEndpoint",
+                "label": "Google 免费翻译接口地址",
+                "description": "仅“谷歌翻译（免费网页接口）”使用。默认是 translate.googleapis.com 的非官方网页端点；如使用反代/Cloudflare Worker，可改成自己的 http(s) 地址。不需要 API 密钥。"
+              },
+              {
+                "key": "myMemoryEndpoint",
+                "label": "MyMemory 免费翻译接口地址",
+                "description": "仅“MyMemory（免费接口）”使用。默认是 api.mymemory.translated.net/get；可改成自己的兼容代理地址。不需要 API 密钥，但匿名每日额度有限。"
+              },
+              {
+                "key": "edgeEndpoint",
+                "label": "微软 Edge 免费翻译接口地址",
+                "description": "仅“微软翻译（Edge 免费接口）”使用。默认是 edge.microsoft.com/translate/translatetext 的非官方浏览器端点，无需密钥或 JWT；若使用自己的反代可改地址。该端点可能变更、限流或要求 Edge User-Agent，默认请求已带兼容浏览器标识。"
+              },
+              {
+                "key": "model",
+                "label": "模型名称",
+                "description": "发送给兼容服务的模型 ID，例如 gpt-4o-mini，或你自行部署的模型名。"
+              },
+              {
+                "key": "apiKey",
+                "label": "API 密钥（直接填写，本地保存）",
+                "description": "仅在 OpenAI 兼容接口使用。填写后会以明文保存在本机 config/config.json，不要截图、分享或提交这个文件。留空时改用下一个“备用密钥环境变量”。"
+              },
+              {
+                "key": "apiKeyEnv",
+                "label": "备用密钥环境变量名",
+                "description": "仅当上面的 API 密钥留空时使用。这里只填环境变量名称，例如 CHATTRANSLATE_API_KEY；不要填密钥本身。"
+              }
+            ]
+          },
+          {
+            "title": "显示",
+            "description": "ChatTranslate 只额外显示一行译文，不修改、不替换游戏原本的聊天消息。",
+            "options": [
+              {
+                "key": "prefix",
+                "label": "译文前缀",
+                "description": "额外一行的前缀，例如 [译] 。允许留空；最多 32 字节，不能包含换行。"
+              },
+              {
+                "key": "showAuthor",
+                "label": "在译文前显示作者",
+                "description": "开启后显示“作者: [译] 译文”；默认关闭，只显示前缀和译文。"
+              },
+              {
+                "key": "maxTranslationBytes",
+                "label": "译文最大字节数",
+                "description": "按 UTF-8 字节计算，范围 16–1024。超过上限时整条不显示，不会截断或显示乱码。",
+                "min": 16,
+                "max": 1024,
+                "step": 8
+              },
+              {
+                "key": "maxDisplayBytes",
+                "label": "整行最大字节数",
+                "description": "包含作者前缀和译文前缀，范围 32–2048。超过上限时整条不显示。",
+                "min": 32,
+                "max": 2048,
+                "step": 32
+              }
+            ]
+          },
+          {
+            "title": "性能与限制",
+            "description": "队列、并发和超时都有硬上限。失败的请求不会自动重试，也不会阻塞后续聊天。",
+            "options": [
+              {
+                "key": "timeoutMs",
+                "label": "单条请求超时",
+                "description": "从提交开始计时，包含排队等待，范围 250–60000 毫秒。超时后不会显示迟到的译文。",
+                "min": 250,
+                "max": 60000,
+                "step": 250,
+                "format": "%lld ms"
+              },
+              {
+                "key": "concurrency",
+                "label": "翻译并发数",
+                "description": "同时进行的翻译请求数量，范围 1–4。",
+                "min": 1,
+                "max": 4,
+                "step": 1
+              },
+              {
+                "key": "queueCapacity",
+                "label": "等待队列上限",
+                "description": "等待空闲翻译线程的聊天数量上限，范围 1–128。满时丢弃新任务。",
+                "min": 1,
+                "max": 128,
+                "step": 1
+              },
+              {
+                "key": "maxPendingPerSession",
+                "label": "每会话未完成任务上限",
+                "description": "同一会话内排队、翻译中和等待显示的译文总上限，范围 1–256。",
+                "min": 1,
+                "max": 256,
+                "step": 1
+              },
+              {
+                "key": "maxMessageBytes",
+                "label": "原始消息最大字节数",
+                "description": "原始聊天正文的 UTF-8 字节上限，范围 16–1024。超限的消息不翻译，但原文仍按游戏流程显示。",
+                "min": 16,
+                "max": 1024,
+                "step": 16
+              }
+            ]
+          },
+          {
+            "title": "Fake 测试（仅测试用）",
+            "description": "只有“翻译服务类型”选择 Fake 测试时才会生效。成功结果会带 Fake 标签，不是真实翻译；默认不会启用。",
+            "options": [
+              {
+                "key": "fake.mode",
+                "label": "Fake 行为",
+                "description": "用于模拟成功、延迟、超时、限流、网络错误或异常。真实的 OpenAI 兼容接口不使用这些选项。",
+                "choices": [
+                  {"value": "prefix", "label": "立即成功（带 Fake 前缀）"},
+                  {"value": "delay", "label": "延迟后成功"},
+                  {"value": "timeout", "label": "模拟超时"},
+                  {"value": "rateLimited", "label": "模拟限流"},
+                  {"value": "networkError", "label": "模拟网络错误"},
+                  {"value": "exception", "label": "模拟异常"}
+                ]
+              },
+              {
+                "key": "fake.delayMs",
+                "label": "Fake 延迟",
+                "description": "仅“延迟后成功”模式使用，范围 0–60000 毫秒；仍受单条请求超时限制。",
+                "min": 0,
+                "max": 60000,
+                "step": 50,
+                "format": "%lld ms"
+              },
+              {
+                "key": "fake.failuresBeforeSuccess",
+                "label": "前几次请求按 Fake 行为处理",
+                "description": "范围 0–100。例如设为 2 并选择“模拟限流”：前两条失败、第三条恢复，用于验证不自动重试和恢复。",
+                "min": 0,
+                "max": 100,
+                "step": 1
+              },
+              {
+                "key": "fake.label",
+                "label": "Fake 结果标签",
+                "description": "Fake 成功结果的前缀，最多 32 字节。默认 Fake译: ，用于明确区分测试结果与真实译文。"
+              }
+            ]
+          },
+          {
+            "title": "调试",
+            "options": [
+              {
+                "key": "debugLogging",
+                "label": "输出逐条显示的调试日志",
+                "description": "默认关闭。开启后日志只增加序号、会话、线程和字节长度，不包含正文、译文、作者、XUID 或密钥；建议只在测试时开启。"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}
