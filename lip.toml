@@ -1,21 +1,21 @@
 format = 4
-# Local metadata draft. Replace this placeholder package id before publishing to lip.
-id = "github.com/chattranslate/ChatTranslate"
+id = "github.com/BeeLeap/ChatTranslate"
 version = "0.2.0"
 
 [info]
 name = "ChatTranslate"
-description = "Client-side translation of ordinary Minecraft player chat as an extra chat line"
-tags = ["client", "translation", "chat"]
+description = "Client-side translation of Minecraft player chat as an extra chat line"
+tags = ["social", "utility"]
+logo = "https://avatars.githubusercontent.com/BeeLeap"
 
 [[variants.""]]
 side = "client"
 platform = "win-x64"
+preserve = ["mods/ChatTranslate/config/"]
 
 [variants."".deps]
 "github.com/LiteLDev/LeviLamina" = "26.60.14"
 
 [[variants."".assets]]
-type = "zip"
-urls = ["https://{{id}}/releases/download/v{{version}}/ChatTranslate-client-windows-x64.zip"]
-place = [{ src = "ChatTranslate/", dest = "mods/ChatTranslate/" }]
+type = "mcmod"
+urls = ["https://{{id}}/releases/download/v{{version}}/ChatTranslate.mcmod"]

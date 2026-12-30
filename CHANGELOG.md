@@ -122,6 +122,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - Relicensed the project from CC0 1.0 to the MIT License.
+- Added lip package metadata (`github.com/BeeLeap/ChatTranslate`, client variant, `mcmod`
+  release asset) and a package logo using the BeeLeap organization avatar.
 
 ## [0.1.2] - 2026-12-29
 

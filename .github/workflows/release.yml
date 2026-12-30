@@ -1,8 +1,10 @@
+name: Release
+
 on:
   release:
     types:
       - published
-  
+
 jobs:
   build:
     runs-on: windows-latest
@@ -10,8 +12,6 @@ jobs:
       - uses: actions/checkout@v7
 
       - uses: xmake-io/github-action-setup-xmake@v1
-        # with:
-        #   xmake-version: branch@master
 
       - uses: actions/cache@v6
         with:
@@ -26,20 +26,32 @@ jobs:
         with:
           llvm-version: 22
 
-      - run: |
+      - name: Configure and build
+        run: |
           xmake repo -u
-
-      - run: |
           xmake f -a x64 -m release -p windows -y
-
-      - run: |
           xmake -w -y
+
+      - name: Run non-game tests
+        run: |
+          xmake build -y ChatTranslateTests
+          xmake run ChatTranslateTests
+
+      - name: Package .mcmod
+        run: python scripts/package_mcmod.py
 
       - uses: actions/upload-artifact@v7
         with:
           name: ${{ github.event.repository.name }}-${{ github.sha }}-client-windows-x64
           path: |
             bin/
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ github.event.repository.name }}-${{ github.sha }}-mcmod
+          path: |
+            dist/ChatTranslate.mcmod
+            dist/ChatTranslate.mcmod.sha256
 
   update-release-notes:
     permissions:
@@ -71,6 +83,11 @@ jobs:
           name: ${{ github.event.repository.name }}-${{ github.sha }}-client-windows-x64
           path: artifact
 
+      - uses: actions/download-artifact@v8
+        with:
+          name: ${{ github.event.repository.name }}-${{ github.sha }}-mcmod
+          path: dist
+
       - run: |
           cp CHANGELOG.md LICENSE README.md artifact/
 
@@ -82,3 +99,5 @@ jobs:
         with:
           files: |
             ${{ github.event.repository.name }}-client-windows-x64.zip
+            dist/ChatTranslate.mcmod
+            dist/ChatTranslate.mcmod.sha256
